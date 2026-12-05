@@ -1,3 +1,7 @@
+# University Student Records
+
+A plain PHP CRUD lab for Azure SQL Database. Add, view, edit and delete student records with a full name, unique email and program.
+
 # install softwares 
 
 ```
@@ -12,7 +16,8 @@ curl -fL https://github.com/php/pie/releases/latest/download/pie.phar -o /tmp/pi
 export CPPFLAGS="-I$(brew --prefix unixodbc)/include"
 export LDFLAGS="-L$(brew --prefix unixodbc)/lib"
 php /tmp/pie.phar install microsoft/pdo_sqlsrv
-```# old command 
+```
+# old command 
 
 ```
 php -m | grep -E '^(pdo_sqlsrv|mbstring)$'
@@ -60,9 +65,6 @@ php --ri pdo_sqlsrv
 php -m | grep -E '^(pdo_sqlsrv|mbstring)$'
 php -S 127.0.0.1:8000 -t public
 ```
-# University Student Records
-
-A plain PHP CRUD lab for Azure SQL Database. Add, view, edit and delete student records with a full name, unique email and program.
 
 ## 1. Prepare Azure SQL
 
