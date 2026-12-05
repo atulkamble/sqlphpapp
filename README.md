@@ -89,6 +89,67 @@ php -S 127.0.0.1:8000 -t public
 
 Open [http://127.0.0.1:8000](http://127.0.0.1:8000). The connection uses TLS with certificate validation. Override `DB_SERVER` and `DB_NAME` for a different server or database.
 
+## Run locally on Windows (PowerShell)
+
+Complete [Prepare Azure SQL](#1-prepare-azure-sql) first.
+
+### Install PHP and the SQL Server driver
+
+1. Install [Git for Windows](https://git-scm.com/install/windows) and the [Microsoft Visual C++ Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist).
+2. Download the [PHP 8.5 x64 Non Thread Safe ZIP](https://windows.php.net/download/) and extract it to `C:\php`.
+3. Install [Microsoft ODBC Driver 18 for SQL Server](https://learn.microsoft.com/en-us/sql/connect/odbc/download-odbc-driver-for-sql-server) for Windows.
+4. Download the Windows ZIP from [Microsoft Drivers for PHP for SQL Server](https://learn.microsoft.com/en-us/sql/connect/php/download-drivers-php-sql-server). Copy `php_pdo_sqlsrv_85_nts_x64.dll` into `C:\php\ext`. For a different PHP build, match the DLL to the PHP minor version, architecture, and thread-safety mode.
+
+In PowerShell, add PHP to the current session's `PATH` and create `php.ini` if needed.
+
+```powershell
+$env:Path = "C:\php;$env:Path"
+if (-not (Test-Path 'C:\php\php.ini')) {
+    Copy-Item 'C:\php\php.ini-development' 'C:\php\php.ini'
+}
+php --ini
+```
+
+Set these lines in the loaded `php.ini`. Uncomment or replace existing entries to avoid duplicates.
+
+```ini
+extension_dir = "C:\php\ext"
+extension=mbstring
+extension=php_pdo_sqlsrv_85_nts_x64.dll
+```
+
+### Start the app
+
+Run these commands in the same PowerShell window. If you already cloned the repository, open that folder and start at the module check.
+
+```powershell
+git clone https://github.com/atulkamble/sqlphpapp.git
+Set-Location sqlphpapp
+
+php -m | Select-String '^(mbstring|pdo_sqlsrv)
+
+1. Add a test student with the email `student@example.com`.
+2. Edit the program and refresh the page to confirm the change persisted.
+3. Try adding a second student with the same email. Confirm that the app reports the duplicate.
+4. Delete the test record and confirm it disappears from the list.
+
+The app is intended for a localhost lab. For shared hosting, configure authentication and HTTPS at the hosting layer before giving users access. Set the web root to `public/` and inject credentials through the hosting platform's secret settings.
+
+
+$env:DB_USER = 'your_database_user'
+$env:DB_SERVER = 'tcp:mysqldatabase66868.database.windows.net,1433'
+$env:DB_NAME = 'university'
+$dbPassword = Read-Host 'Azure SQL password' -AsSecureString
+$env:DB_PASSWORD = [System.Net.NetworkCredential]::new('', $dbPassword).Password
+Remove-Variable dbPassword
+
+php -S 127.0.0.1:8000 -t public
+```
+
+The module check should show `mbstring` and `pdo_sqlsrv`. Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Press **Ctrl+C** to stop the server. Run `Remove-Item Env:DB_PASSWORD` to clear the password from the current PowerShell session.
+
+If you see `could not find driver`, check `php --ini` and confirm the DLL matches `php -v` and the thread-safety mode shown in `php -i`. See [Microsoft's Windows driver setup](https://learn.microsoft.com/en-us/sql/connect/php/windows-install).
+
 ## 3. Try the lab
 
 1. Add a test student with the email `student@example.com`.
